@@ -56,12 +56,19 @@ Backend Setup
 
 Navigate to the backend-api directory.
 
-Provide these environment variables to the backend process (use a secret manager in deployed environments):
+Provide these environment variables to the backend process from a local, untracked environment file or a secret manager in deployed environments. The application fails to start if any required setting is missing:
 
-GEMINI_API_KEY=your_google_api_key_here
-DB_URL=jdbc:postgresql://localhost:5432/penguin_db
-DB_USER=your_username
-DB_PASSWORD=your_password
+```sh
+export GEMINI_API_KEY="<your Gemini API key>"
+export DB_URL="jdbc:postgresql://localhost:5432/english_coach"
+export DB_NAME="english_coach"
+export DB_USER="<your database username>"
+export DB_PASSWORD="<a unique database password>"
+```
+
+For the local Postgres container, `docker compose up -d` (from `backend-api`) binds port 5432 to loopback only and requires `DB_USER` and `DB_PASSWORD`. Use the same values for the backend. Deployed databases should not publish port 5432 publicly; connect the backend through the deployment's private network.
+
+The previously committed database password is compromised. Do not reuse it. If it was used by any reachable deployment, rotate that database user's password in the database provider and update the backend and database secret settings before redeploying. The repository has no configured deployment provider or reachable deployment address, so the live credential cannot be rotated from this checkout.
 
 Generate a strong JWT signing secret for local development and export it before starting the backend:
 
