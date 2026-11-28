@@ -92,6 +92,12 @@ public class ConversationService {
                 .build();
     }
 
+    @Transactional(readOnly = true)
+    public void verifyConversationOwnership(UUID conversationId, UUID userId) {
+        conversationRepository.findByIdAndUserId(conversationId, userId)
+                .orElseThrow(() -> new IllegalArgumentException("Conversation not found or access denied"));
+    }
+
     @Transactional
     public SaveResult saveConversationTurn(UUID userId, UUID conversationId, String userTranscript,
                                           List<AiFeedback.GrammarCorrection> corrections,

@@ -17,9 +17,8 @@ export default function SignupPage() {
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
-    if (auth.isLoggedIn()) {
-      router.replace("/dashboard");
-    }
+    auth.clearLegacyCredentials();
+    api.getCurrentUser().then(() => router.replace("/dashboard")).catch(() => {});
   }, [router]);
 
   const handleSubmit = async (e: React.FormEvent) => {

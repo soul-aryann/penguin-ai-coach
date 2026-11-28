@@ -30,22 +30,6 @@ export default function DashboardPage() {
   const [mounted, setMounted] = useState(false);
   const [userEmail, setUserEmail] = useState("");
 
-  // 1. Auth check & mounting check
-  useEffect(() => {
-    setMounted(true);
-    setUserEmail(auth.getEmail() || "");
-    if (!auth.isLoggedIn()) {
-      router.replace("/login");
-    } else {
-      fetchConversations();
-    }
-  }, [router]);
-
-  // Scroll to bottom when history changes or streaming is active
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [history, streamedUserTranscript, streamedAssistantResponse, isProcessing]);
-
   const fetchConversations = async () => {
     try {
       const data = await api.getConversations();
@@ -54,6 +38,28 @@ export default function DashboardPage() {
       console.error("Failed to load conversations:", err);
     }
   };
+
+  // 1. Auth check & mounting check
+  useEffect(() => {
+    setMounted(true);
+    auth.clearLegacyCredentials();
+    let active = true;
+    api.getCurrentUser()
+      .then((user) => {
+        if (!active) return;
+        setUserEmail(user.email);
+        return fetchConversations();
+      })
+      .catch(() => {
+        if (active) router.replace("/login");
+      });
+    return () => { active = false; };
+  }, [router]);
+
+  // Scroll to bottom when history changes or streaming is active
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [history, streamedUserTranscript, streamedAssistantResponse, isProcessing]);
 
   const handleCreateConversation = async () => {
     const title = prompt("Enter a title for the new conversation:");
@@ -124,6 +130,16 @@ export default function DashboardPage() {
       alert("Error uploading audio: " + err.message);
     } finally {
       setIsProcessing(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await api.logout();
+      auth.clearLegacyCredentials();
+      router.replace("/login");
+    } catch (err: unknown) {
+      alert("Failed to log out: " + (err instanceof Error ? err.message : String(err)));
     }
   };
 
@@ -204,7 +220,7 @@ export default function DashboardPage() {
             <span className="text-sm font-semibold truncate text-slate-300">{mounted ? userEmail : "..."}</span>
           </div>
           <button 
-            onClick={() => auth.logout()} 
+            onClick={handleLogout}
             className="p-2 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-rose-400 transition-colors"
             title="Log Out"
           >

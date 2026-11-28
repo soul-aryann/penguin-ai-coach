@@ -19,6 +19,8 @@ import java.util.function.Function;
 @Component
 public class JwtUtil {
 
+    public static final String JWT_COOKIE_NAME = "__Host-coach_session";
+
     private final SecretKey secretKey;
     private final long expirationMs;
 

@@ -54,6 +54,9 @@ public class ConversationController {
             @RequestParam("audio") MultipartFile audio) {
         System.out.println(">>> CONTROLLER HIT: Received audio file size: " + (audio != null ? audio.getSize() : 0) + " bytes");
 
+        UUID userId = getAuthenticatedUserId();
+        conversationService.verifyConversationOwnership(conversationId, userId);
+
         // 1. Eager Bytes Extraction on Main Thread
         if (audio == null || audio.isEmpty()) {
             throw new IllegalArgumentException("Audio file is required");
@@ -65,8 +68,6 @@ public class ConversationController {
         } catch (IOException e) {
             throw new RuntimeException("Failed to read audio bytes in memory: " + e.getMessage());
         }
-
-        UUID userId = getAuthenticatedUserId();
 
         // Limit size to maximum of 10MB
         if (audio.getSize() > 10 * 1024 * 1024) {

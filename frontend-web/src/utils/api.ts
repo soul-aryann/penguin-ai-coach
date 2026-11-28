@@ -1,9 +1,27 @@
-import auth from "./auth";
-
 const BASE_URL = "http://localhost:8080/api";
+let csrfToken: string | null = null;
+let csrfTokenRequest: Promise<string> | null = null;
+
+async function getCsrfToken(): Promise<string> {
+  if (csrfToken) return csrfToken;
+  if (!csrfTokenRequest) {
+    csrfTokenRequest = fetch(`${BASE_URL}/auth/csrf`, { credentials: "include" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Could not initialize request security");
+        const data = (await response.json()) as { token: string };
+        csrfToken = data.token;
+        return data.token;
+      })
+      .finally(() => {
+        csrfTokenRequest = null;
+      });
+  }
+  return csrfTokenRequest;
+}
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers || {});
+  const method = (options.method || "GET").toUpperCase();
   
   if (!(options.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
@@ -15,16 +33,14 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   let response: Response;
   try {
-    // Dynamic token retrieval right before fetch execution
-    const token = auth.getToken();
-    if (token) {
-      headers.set("Authorization", "Bearer " + token);
+    if (!["GET", "HEAD", "OPTIONS", "TRACE"].includes(method)) {
+      headers.set("X-XSRF-TOKEN", await getCsrfToken());
     }
 
     console.log("Initiating fetch to:", `${BASE_URL}${path}`);
-    console.log("Authorization Header:", headers.get("Authorization") || "MISSING");
     response = await fetch(`${BASE_URL}${path}`, {
       ...options,
+      credentials: "include",
       headers,
     });
   } catch (err: any) {
@@ -105,11 +121,20 @@ export const api = {
     });
   },
 
-  async login(email: string, password: string): Promise<{ token: string; email: string; expiresIn: number }> {
+  async login(email: string, password: string): Promise<{ email: string; expiresIn: number }> {
     return request("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
     });
+  },
+
+  async getCurrentUser(): Promise<{ email: string }> {
+    return request("/auth/me");
+  },
+
+  async logout(): Promise<void> {
+    await request<void>("/auth/logout", { method: "POST" });
+    csrfToken = null;
   },
 
   async getConversations(): Promise<Conversation[]> {
@@ -135,52 +160,12 @@ export const api = {
     conversationId: string,
     audioBlob: Blob
   ): Promise<ConversationHistory> {
-    const token = auth.getToken();
-    const headers: Record<string, string> = {};
-    if (token) {
-      headers["Authorization"] = "Bearer " + token;
-    }
-
     const formData = new FormData();
     formData.append("audio", audioBlob, "recording.webm");
-
-    let response: Response;
-    try {
-      response = await fetch(`${BASE_URL}/conversations/${conversationId}/messages`, {
-        method: "POST",
-        headers,
-        body: formData,
-      });
-    } catch (err: any) {
-      if (err instanceof TypeError || err.message?.includes("Failed to fetch") || err.message?.includes("fetch")) {
-        throw new Error("Network Error: Cannot connect to backend on port 8080. Is it running?");
-      }
-      throw err;
-    }
-
-    if (!response.ok) {
-      console.warn("API Call Failed:", response.status, response.statusText);
-      let rawText = "";
-      try {
-        rawText = await response.text();
-        console.warn("Raw response text:", rawText);
-      } catch (_) {}
-
-      let errorMessage = "Failed to upload audio";
-      try {
-        if (rawText) {
-          const errorJson = JSON.parse(rawText);
-          errorMessage = errorJson.error || errorMessage;
-        }
-      } catch (_) {
-        if (rawText) {
-          errorMessage = rawText;
-        }
-      }
-      throw new Error(errorMessage);
-    }
-
-    return response.json();
+    return request(`/conversations/${conversationId}/messages`, {
+      method: "POST",
+      body: formData,
+    });
   }
 };
 export default api;

@@ -56,17 +56,23 @@ Backend Setup
 
 Navigate to the backend-api directory.
 
-Create a .env file (or set environment variables) and add your database credentials and API key:
+Provide these environment variables to the backend process (use a secret manager in deployed environments):
 
 GEMINI_API_KEY=your_google_api_key_here
 DB_URL=jdbc:postgresql://localhost:5432/penguin_db
 DB_USER=your_username
 DB_PASSWORD=your_password
 
+Generate a strong JWT signing secret for local development and export it before starting the backend:
+
+export JWT_SECRET="$(openssl rand -base64 48)"
+
 
 Run the Spring Boot application:
 
 mvn clean spring-boot:run
+
+The application fails to start if `JWT_SECRET` is missing. Never commit the secret. Rotating it invalidates all JWTs signed with the previous secret, so users must sign in again.
 
 
 Frontend Setup

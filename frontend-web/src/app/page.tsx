@@ -3,16 +3,22 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import auth from "@/utils/auth";
+import api from "@/utils/api";
 
 export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    if (auth.isLoggedIn()) {
-      router.replace("/dashboard");
-    } else {
-      router.replace("/login");
-    }
+    let active = true;
+    auth.clearLegacyCredentials();
+    api.getCurrentUser()
+      .then(() => {
+        if (active) router.replace("/dashboard");
+      })
+      .catch(() => {
+        if (active) router.replace("/login");
+      });
+    return () => { active = false; };
   }, [router]);
 
   return (

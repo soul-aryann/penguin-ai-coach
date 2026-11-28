@@ -15,9 +15,8 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (auth.isLoggedIn()) {
-      router.replace("/dashboard");
-    }
+    auth.clearLegacyCredentials();
+    api.getCurrentUser().then(() => router.replace("/dashboard")).catch(() => {});
   }, [router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -32,8 +31,6 @@ export default function LoginPage() {
 
     try {
       const response = await api.login(email, password);
-      auth.setToken(response.token);
-      auth.setEmail(response.email);
       router.push("/dashboard");
     } catch (err: any) {
       setError(err.message || "Invalid email or password");
