@@ -79,6 +79,10 @@ Frontend Setup
 
 Navigate to the frontend-web directory.
 
+The local API address defaults to `http://localhost:8080/api` in development. For a deployed frontend, set `NEXT_PUBLIC_API_BASE_URL` to that environment's backend API URL (including `/api`) before building the frontend. For example, use the backend's actual HTTPS URL followed by `/api`; Next.js embeds this public variable at build time.
+
+Set `CORS_ALLOWED_ORIGINS` on the backend to the exact frontend origin for that environment (scheme and host, with no path). Multiple origins can be comma-separated. The local default is `http://localhost:3000`. With credentialed cookie authentication, do not use `*`.
+
 Install dependencies:
 
 npm install

@@ -221,8 +221,9 @@ export default function VoiceRecorder({ onAudioReady, disabled = false }: VoiceR
       };
 
       mediaRecorder.onstop = () => {
+        const mimeType = mediaRecorder.mimeType || audioChunksRef.current.find((chunk) => chunk.type)?.type || "";
         const audioBlob = new Blob(audioChunksRef.current, {
-          type: "audio/webm"
+          type: mimeType
         });
 
         console.log("Final Audio Blob Size:", audioBlob.size, "bytes");
@@ -231,9 +232,15 @@ export default function VoiceRecorder({ onAudioReady, disabled = false }: VoiceR
         stream.getTracks().forEach((track) => track.stop());
         cleanupAudioNodes();
 
-        if (audioBlob.size > 0) {
+        const baseMimeType = audioBlob.type.split(";")[0].trim().toLowerCase();
+        const supportedMimeTypes = [
+          "audio/webm", "audio/wav", "audio/ogg", "audio/mp3", "audio/m4a", "audio/x-m4a", "audio/mp4"
+        ];
+        if (audioBlob.size > 0 && supportedMimeTypes.includes(baseMimeType)) {
           onAudioReady(audioBlob);
           setIsOpen(false); // Close the immersive view after successful recording
+        } else {
+          setPermissionError(`Unsupported audio format: ${baseMimeType || "unknown"}`);
         }
       };
 

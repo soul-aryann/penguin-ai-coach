@@ -81,7 +81,7 @@ public class ConversationController {
 
         // Extract base MIME type (e.g. audio/webm;codecs=opus -> audio/webm)
         String mimeType = contentType.split(";")[0].trim().toLowerCase();
-        List<String> allowedMimeTypes = List.of("audio/webm", "audio/wav", "audio/ogg", "audio/mp3", "audio/m4a", "audio/x-m4a");
+        List<String> allowedMimeTypes = List.of("audio/webm", "audio/wav", "audio/ogg", "audio/mp3", "audio/m4a", "audio/x-m4a", "audio/mp4");
         if (!allowedMimeTypes.contains(mimeType)) {
             throw new IllegalArgumentException("Unsupported audio format: " + mimeType);
         }

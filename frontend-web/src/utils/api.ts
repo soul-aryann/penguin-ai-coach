@@ -1,11 +1,19 @@
-const BASE_URL = "http://localhost:8080/api";
+function getBaseUrl(): string {
+  const configuredUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+  const baseUrl = configuredUrl || (process.env.NODE_ENV === "development" ? "http://localhost:8080/api" : "");
+  if (!baseUrl) {
+    throw new Error("NEXT_PUBLIC_API_BASE_URL must be set for this deployment");
+  }
+  return baseUrl.replace(/\/+$/, "");
+}
+
 let csrfToken: string | null = null;
 let csrfTokenRequest: Promise<string> | null = null;
 
 async function getCsrfToken(): Promise<string> {
   if (csrfToken) return csrfToken;
   if (!csrfTokenRequest) {
-    csrfTokenRequest = fetch(`${BASE_URL}/auth/csrf`, { credentials: "include" })
+    csrfTokenRequest = fetch(`${getBaseUrl()}/auth/csrf`, { credentials: "include" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Could not initialize request security");
         const data = (await response.json()) as { token: string };
@@ -33,19 +41,19 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   let response: Response;
   try {
+    const baseUrl = getBaseUrl();
     if (!["GET", "HEAD", "OPTIONS", "TRACE"].includes(method)) {
       headers.set("X-XSRF-TOKEN", await getCsrfToken());
     }
 
-    console.log("Initiating fetch to:", `${BASE_URL}${path}`);
-    response = await fetch(`${BASE_URL}${path}`, {
+    response = await fetch(`${baseUrl}${path}`, {
       ...options,
       credentials: "include",
       headers,
     });
   } catch (err: any) {
     if (err instanceof TypeError || err.message?.includes("Failed to fetch") || err.message?.includes("fetch")) {
-      throw new Error("Network Error: Cannot connect to backend on port 8080. Is it running?");
+      throw new Error("Network Error: Cannot connect to the API. Check the deployment's API URL and availability.");
     }
     throw err;
   }
@@ -161,7 +169,8 @@ export const api = {
     audioBlob: Blob
   ): Promise<ConversationHistory> {
     const formData = new FormData();
-    formData.append("audio", audioBlob, "recording.webm");
+    const extension = audioBlob.type.split(";")[0].split("/")[1] || "audio";
+    formData.append("audio", audioBlob, `recording.${extension}`);
     return request(`/conversations/${conversationId}/messages`, {
       method: "POST",
       body: formData,
