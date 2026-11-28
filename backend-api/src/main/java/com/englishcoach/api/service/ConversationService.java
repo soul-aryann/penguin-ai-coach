@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -60,13 +60,20 @@ public class ConversationService {
 
         // Fetch messages for this conversation, verifying user ownership
         List<Message> messages = messageRepository.findAllByConversationIdAndUserId(conversationId, userId);
+        List<UUID> userMessageIds = messages.stream()
+                .filter(message -> message.getRole() == Role.USER)
+                .map(Message::getId)
+                .toList();
+        Map<UUID, AiFeedback> feedbackByMessageId = userMessageIds.isEmpty()
+                ? Map.of()
+                : aiFeedbackRepository.findAllByMessageIds(userMessageIds).stream()
+                        .collect(Collectors.toMap(feedback -> feedback.getMessage().getId(), feedback -> feedback));
 
         List<MessageResponse> messageResponses = messages.stream().map(m -> {
             FeedbackResponse feedbackResponse = null;
             if (m.getRole() == Role.USER) {
-                Optional<AiFeedback> feedbackOpt = aiFeedbackRepository.findByMessageId(m.getId());
-                if (feedbackOpt.isPresent()) {
-                    AiFeedback fb = feedbackOpt.get();
+                AiFeedback fb = feedbackByMessageId.get(m.getId());
+                if (fb != null) {
                     feedbackResponse = FeedbackResponse.builder()
                             .grammarCorrections(fb.getGrammarCorrections())
                             .pronunciationScore(fb.getPronunciationScore())
