@@ -156,8 +156,8 @@ export const api = {
     });
   },
 
-  async getConversationHistory(conversationId: string): Promise<ConversationHistory> {
-    return request(`/conversations/${conversationId}`);
+  async getConversationHistory(conversationId: string, signal?: AbortSignal): Promise<ConversationHistory> {
+    return request(`/conversations/${conversationId}`, { signal });
   },
   async deleteConversation(id: string): Promise<void> {
     return request(`/conversations/${id}`, {
@@ -166,7 +166,8 @@ export const api = {
   },
   async sendVoiceMessage(
     conversationId: string,
-    audioBlob: Blob
+    audioBlob: Blob,
+    signal?: AbortSignal
   ): Promise<ConversationHistory> {
     const formData = new FormData();
     const extension = audioBlob.type.split(";")[0].split("/")[1] || "audio";
@@ -174,6 +175,7 @@ export const api = {
     return request(`/conversations/${conversationId}/messages`, {
       method: "POST",
       body: formData,
+      signal,
     });
   }
 };

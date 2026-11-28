@@ -27,6 +27,9 @@ export default function DashboardPage() {
   const [streamedFeedback, setStreamedFeedback] = useState<any>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const selectedIdRef = useRef<string | null>(null);
+  const historyRequestRef = useRef<AbortController | null>(null);
+  const audioRequestRef = useRef<AbortController | null>(null);
   const [mounted, setMounted] = useState(false);
   const [userEmail, setUserEmail] = useState("");
 
@@ -56,6 +59,11 @@ export default function DashboardPage() {
     return () => { active = false; };
   }, [router]);
 
+  useEffect(() => () => {
+    historyRequestRef.current?.abort();
+    audioRequestRef.current?.abort();
+  }, []);
+
   // Scroll to bottom when history changes or streaming is active
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -78,19 +86,34 @@ export default function DashboardPage() {
   };
 
   const handleSelectConversation = async (id: string, title: string) => {
+    selectedIdRef.current = id;
+    historyRequestRef.current?.abort();
+    audioRequestRef.current?.abort();
+    audioRequestRef.current = null;
     setSelectedId(id);
     setActiveTitle(title);
+    setHistory([]);
+    setIsProcessing(false);
     setLoadingHistory(true);
     setStreamedUserTranscript("");
     setStreamedAssistantResponse("");
     setStreamedFeedback(null);
+    const controller = new AbortController();
+    historyRequestRef.current = controller;
     try {
-      const data = await api.getConversationHistory(id);
-      setHistory(data.messages);
+      const data = await api.getConversationHistory(id, controller.signal);
+      if (!controller.signal.aborted && selectedIdRef.current === id) {
+        setHistory(data.messages);
+      }
     } catch (err) {
-      console.error("Failed to load history:", err);
+      if (!controller.signal.aborted && selectedIdRef.current === id) {
+        console.error("Failed to load history:", err);
+      }
     } finally {
-      setLoadingHistory(false);
+      if (historyRequestRef.current === controller) {
+        historyRequestRef.current = null;
+        if (selectedIdRef.current === id) setLoadingHistory(false);
+      }
     }
   };
 
@@ -102,10 +125,17 @@ export default function DashboardPage() {
     try {
       await api.deleteConversation(id);
       setConversations((prev) => prev.filter((c) => c.id !== id));
-      if (selectedId === id) {
+      if (selectedIdRef.current === id) {
+        selectedIdRef.current = null;
+        historyRequestRef.current?.abort();
+        audioRequestRef.current?.abort();
+        historyRequestRef.current = null;
+        audioRequestRef.current = null;
         setSelectedId(null);
         setActiveTitle("");
         setHistory([]);
+        setLoadingHistory(false);
+        setIsProcessing(false);
       }
     } catch (err: any) {
       alert("Failed to delete conversation: " + err.message);
@@ -113,7 +143,12 @@ export default function DashboardPage() {
   };
 
   const handleAudioReady = async (audioBlob: Blob) => {
-    if (!selectedId) return;
+    const conversationId = selectedIdRef.current;
+    if (!conversationId) return;
+
+    audioRequestRef.current?.abort();
+    const controller = new AbortController();
+    audioRequestRef.current = controller;
 
     setIsProcessing(true);
     setStreamedUserTranscript("Processing audio...");
@@ -121,15 +156,22 @@ export default function DashboardPage() {
     setStreamedFeedback(null);
 
     try {
-      const historyData = await api.sendVoiceMessage(selectedId, audioBlob);
-      setHistory(historyData.messages);
-      setStreamedUserTranscript("");
-      setStreamedAssistantResponse("");
-      setStreamedFeedback(null);
+      const historyData = await api.sendVoiceMessage(conversationId, audioBlob, controller.signal);
+      if (!controller.signal.aborted && selectedIdRef.current === conversationId) {
+        setHistory(historyData.messages);
+        setStreamedUserTranscript("");
+        setStreamedAssistantResponse("");
+        setStreamedFeedback(null);
+      }
     } catch (err: any) {
-      alert("Error uploading audio: " + err.message);
+      if (!controller.signal.aborted && selectedIdRef.current === conversationId) {
+        alert("Error uploading audio: " + err.message);
+      }
     } finally {
-      setIsProcessing(false);
+      if (audioRequestRef.current === controller) {
+        audioRequestRef.current = null;
+        if (selectedIdRef.current === conversationId) setIsProcessing(false);
+      }
     }
   };
 
