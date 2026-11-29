@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useRef, useEffect } from "react";
+import { getBaseAudioMimeType, isSupportedAudioMimeType, resolveRecordingMimeType } from "@/utils/audioRecording";
 import { Mic, Square, AlertCircle, X } from "lucide-react";
 
 interface VoiceRecorderProps {
@@ -221,7 +222,7 @@ export default function VoiceRecorder({ onAudioReady, disabled = false }: VoiceR
       };
 
       mediaRecorder.onstop = () => {
-        const mimeType = mediaRecorder.mimeType || audioChunksRef.current.find((chunk) => chunk.type)?.type || "";
+        const mimeType = resolveRecordingMimeType(mediaRecorder.mimeType, audioChunksRef.current);
         const audioBlob = new Blob(audioChunksRef.current, {
           type: mimeType
         });
@@ -232,11 +233,8 @@ export default function VoiceRecorder({ onAudioReady, disabled = false }: VoiceR
         stream.getTracks().forEach((track) => track.stop());
         cleanupAudioNodes();
 
-        const baseMimeType = audioBlob.type.split(";")[0].trim().toLowerCase();
-        const supportedMimeTypes = [
-          "audio/webm", "audio/wav", "audio/ogg", "audio/mp3", "audio/m4a", "audio/x-m4a", "audio/mp4"
-        ];
-        if (audioBlob.size > 0 && supportedMimeTypes.includes(baseMimeType)) {
+        const baseMimeType = getBaseAudioMimeType(audioBlob.type);
+        if (audioBlob.size > 0 && isSupportedAudioMimeType(audioBlob.type)) {
           onAudioReady(audioBlob);
           setIsOpen(false); // Close the immersive view after successful recording
         } else {

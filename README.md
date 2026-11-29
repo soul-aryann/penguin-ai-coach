@@ -102,6 +102,10 @@ npm run dev
 
 Open your browser and visit http://localhost:3000.
 
+## Tests
+
+Run the frontend unit and component tests with `cd frontend-web && npm test`. Run the backend tests with `cd backend-api && mvn test`.
+
 🧠 What I Learned
 
 Building Penguin involved navigating complex challenges at the intersection of browser APIs and backend multi-threading. Major learnings included bypassing strict Next.js SSR hydration crashes when implementing the Web Audio API, configuring Spring Security filters to safely handle streaming multipart/form-data blobs alongside standard REST calls, and building resilient API architectures that can survive remote traffic limitations.

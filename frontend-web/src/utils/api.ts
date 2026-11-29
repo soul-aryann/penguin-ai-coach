@@ -1,3 +1,5 @@
+import { getAudioFileExtension } from "@/utils/audioRecording";
+
 function getBaseUrl(): string {
   const configuredUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
   const baseUrl = configuredUrl || (process.env.NODE_ENV === "development" ? "http://localhost:8080/api" : "");
@@ -170,7 +172,7 @@ export const api = {
     signal?: AbortSignal
   ): Promise<ConversationHistory> {
     const formData = new FormData();
-    const extension = audioBlob.type.split(";")[0].split("/")[1] || "audio";
+    const extension = getAudioFileExtension(audioBlob.type);
     formData.append("audio", audioBlob, `recording.${extension}`);
     return request(`/conversations/${conversationId}/messages`, {
       method: "POST",
