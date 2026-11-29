@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   api: {
     getCurrentUser: vi.fn(),
     getConversations: vi.fn(),
+    createConversation: vi.fn(),
     getConversationHistory: vi.fn(),
     sendVoiceMessage: vi.fn(),
     logout: vi.fn(),
@@ -40,6 +41,28 @@ beforeEach(() => {
 });
 
 describe("conversation selection", () => {
+  it("creates a conversation from the in-page form and selects it", async () => {
+    const conversation = {
+      id: "conversation-new",
+      title: "Speaking practice",
+      createdAt: "2025-01-03",
+    };
+    mocks.api.getConversations.mockResolvedValueOnce([]).mockResolvedValue([conversation]);
+    mocks.api.createConversation.mockResolvedValue(conversation);
+    mocks.api.getConversationHistory.mockResolvedValue({ messages: [] });
+
+    render(<DashboardPage />);
+    fireEvent.click((await screen.findAllByRole("button", { name: "New Conversation" }))[0]);
+
+    const titleField = await screen.findByLabelText("Conversation title");
+    fireEvent.change(titleField, { target: { value: "  Speaking practice  " } });
+    fireEvent.click(screen.getByRole("button", { name: "Create conversation" }));
+
+    await waitFor(() => expect(mocks.api.createConversation).toHaveBeenCalledWith("Speaking practice"));
+    expect(await screen.findByRole("heading", { name: "Speaking practice" })).toBeTruthy();
+    expect(mocks.api.getConversationHistory).toHaveBeenCalledWith("conversation-new", expect.any(AbortSignal));
+  });
+
   it("does not display a late history response after another conversation is selected", async () => {
     const historyA = deferred<{ messages: Array<{ id: string; role: "USER"; transcript: string; createdAt: string; feedback: null }> }>();
     const historyB = deferred<{ messages: Array<{ id: string; role: "USER"; transcript: string; createdAt: string; feedback: null }> }>();

@@ -19,6 +19,9 @@ export default function DashboardPage() {
   const [activeTitle, setActiveTitle] = useState("");
   const [loading, setLoading] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(false);
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [newConversationTitle, setNewConversationTitle] = useState("");
+  const [createConversationError, setCreateConversationError] = useState<string | null>(null);
   
   // SSE Streaming state placeholders
   const [isProcessing, setIsProcessing] = useState(false);
@@ -69,20 +72,10 @@ export default function DashboardPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [history, streamedUserTranscript, streamedAssistantResponse, isProcessing]);
 
-  const handleCreateConversation = async () => {
-    const title = prompt("Enter a title for the new conversation:");
-    if (!title || !title.trim()) return;
-
-    setLoading(true);
-    try {
-      const newConv = await api.createConversation(title.trim());
-      await fetchConversations();
-      handleSelectConversation(newConv.id, newConv.title);
-    } catch (err) {
-      alert("Failed to create conversation");
-    } finally {
-      setLoading(false);
-    }
+  const handleCreateConversation = () => {
+    setNewConversationTitle("");
+    setCreateConversationError(null);
+    setShowCreateDialog(true);
   };
 
   const handleSelectConversation = async (id: string, title: string) => {
@@ -114,6 +107,25 @@ export default function DashboardPage() {
         historyRequestRef.current = null;
         if (selectedIdRef.current === id) setLoadingHistory(false);
       }
+    }
+  };
+
+  const handleSubmitCreateConversation = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const title = newConversationTitle.trim();
+    if (!title) return;
+
+    setLoading(true);
+    setCreateConversationError(null);
+    try {
+      const newConv = await api.createConversation(title);
+      await fetchConversations();
+      setShowCreateDialog(false);
+      handleSelectConversation(newConv.id, newConv.title);
+    } catch (err) {
+      setCreateConversationError(err instanceof Error ? err.message : "Failed to create conversation.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -193,6 +205,56 @@ export default function DashboardPage() {
 
   return (
     <div className="flex h-screen w-screen bg-[#060814] overflow-hidden text-slate-100 font-sans">
+      {showCreateDialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="create-conversation-title"
+            className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl"
+          >
+            <h2 id="create-conversation-title" className="text-lg font-semibold text-white">
+              New Conversation
+            </h2>
+            <form onSubmit={handleSubmitCreateConversation} className="mt-5 space-y-4">
+              <div>
+                <label htmlFor="new-conversation-title" className="mb-1.5 block text-sm text-slate-300">
+                  Conversation title
+                </label>
+                <input
+                  id="new-conversation-title"
+                  autoFocus
+                  maxLength={100}
+                  required
+                  value={newConversationTitle}
+                  onChange={(event) => setNewConversationTitle(event.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white outline-none focus:border-indigo-500"
+                />
+              </div>
+              {createConversationError && (
+                <p role="alert" className="text-sm text-rose-400">{createConversationError}</p>
+              )}
+              <div className="flex justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowCreateDialog(false)}
+                  disabled={loading}
+                  className="rounded-lg px-4 py-2 text-sm text-slate-300 hover:bg-slate-800 disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading || !newConversationTitle.trim()}
+                  className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-600 disabled:opacity-50"
+                >
+                  {loading ? "Creating..." : "Create conversation"}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
       {/* Background glow effects */}
       <div className="absolute top-0 right-1/4 h-[400px] w-[400px] rounded-full bg-indigo-500/5 blur-[120px] pointer-events-none"></div>
       <div className="absolute bottom-0 left-1/4 h-[400px] w-[400px] rounded-full bg-rose-500/3 blur-[120px] pointer-events-none"></div>
