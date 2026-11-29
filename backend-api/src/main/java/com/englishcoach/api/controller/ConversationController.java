@@ -1,6 +1,7 @@
 package com.englishcoach.api.controller;
 
 import com.englishcoach.api.dto.*;
+import com.englishcoach.api.exception.RedactedExceptionLogger;
 import com.englishcoach.api.model.User;
 import com.englishcoach.api.service.ConversationService;
 import com.englishcoach.api.service.GeminiService;
@@ -9,6 +10,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,6 +26,8 @@ import java.util.UUID;
 @RequestMapping("/api/conversations")
 @RequiredArgsConstructor
 public class ConversationController {
+
+    private static final Logger logger = LoggerFactory.getLogger(ConversationController.class);
 
     private final ConversationService conversationService;
     private final GeminiService geminiService;
@@ -52,8 +57,6 @@ public class ConversationController {
     public ResponseEntity<ConversationHistoryResponse> sendMessage(
             @PathVariable UUID conversationId,
             @RequestParam("audio") MultipartFile audio) {
-        System.out.println(">>> CONTROLLER HIT: Received audio file size: " + (audio != null ? audio.getSize() : 0) + " bytes");
-
         UUID userId = getAuthenticatedUserId();
         conversationService.verifyConversationOwnership(conversationId, userId);
 
@@ -66,7 +69,7 @@ public class ConversationController {
         try {
             audioBytes = audio.getBytes();
         } catch (IOException e) {
-            throw new RuntimeException("Failed to read audio bytes in memory: " + e.getMessage());
+            throw new RuntimeException("Failed to read uploaded audio", e);
         }
 
         // Limit size to maximum of 10MB
@@ -111,11 +114,13 @@ public class ConversationController {
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> handleIllegalArgumentException(IllegalArgumentException e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", e.getMessage()));
+        RedactedExceptionLogger.warn(logger, "Invalid conversation request", e);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Invalid request."));
     }
 
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Map<String, String>> handleRuntimeException(RuntimeException e) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", e.getMessage()));
+        RedactedExceptionLogger.error(logger, "Conversation request failed", e);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "An unexpected error occurred."));
     }
 }

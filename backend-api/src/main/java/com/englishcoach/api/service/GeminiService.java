@@ -1,9 +1,12 @@
 package com.englishcoach.api.service;
 
 import com.englishcoach.api.model.AiFeedback;
+import com.englishcoach.api.exception.RedactedExceptionLogger;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -19,6 +22,8 @@ import java.util.*;
 @Service
 @RequiredArgsConstructor
 public class GeminiService {
+
+    private static final Logger logger = LoggerFactory.getLogger(GeminiService.class);
 
     private final ConversationService conversationService;
     private final ObjectMapper objectMapper;
@@ -50,7 +55,7 @@ public class GeminiService {
             } catch (org.springframework.web.client.RestClientResponseException e) {
                 if (e.getStatusCode().value() == 503 && attempt < maxRetries) {
                     attempt++;
-                    System.err.println(">>> Gemini API returned 503 Service Unavailable. Retrying attempt " + attempt + " of " + maxRetries + " after " + backoffMs + "ms...");
+                    logger.warn("Gemini API returned 503; retry attempt {} of {} after {} ms", attempt, maxRetries, backoffMs);
                     try {
                         Thread.sleep(backoffMs);
                     } catch (InterruptedException ie) {
@@ -68,7 +73,7 @@ public class GeminiService {
             JsonNode responseJson = objectMapper.readTree(responseBody);
             JsonNode textNode = responseJson.at("/candidates/0/content/parts/0/text");
             if (!textNode.isTextual()) {
-                throw new IllegalStateException("Gemini response did not contain text content. Raw response: " + responseBody);
+                throw new IllegalStateException("Gemini response did not contain text content");
             }
 
             String text = textNode.asText();
@@ -91,9 +96,7 @@ public class GeminiService {
             );
 
         } catch (Exception e) {
-            System.err.println(">>> ERROR PROCESSING GEMINI RESPONSE: " + e.getMessage());
-            e.printStackTrace();
-            throw new RuntimeException("Failed to process voice message: " + e.getMessage(), e);
+            throw new RuntimeException("Failed to process voice message", e);
         }
     }
 
@@ -266,10 +269,11 @@ public class GeminiService {
 
             emitter.complete();
         } catch (Exception e) {
+            RedactedExceptionLogger.error(logger, "Failed to finalize voice message", e);
             try {
-                emitter.send(SseEmitter.event().name("error").data("Failed to finalize transaction: " + e.getMessage()));
+                emitter.send(SseEmitter.event().name("error").data("An unexpected error occurred."));
             } catch (Exception ignored) {}
-            emitter.completeWithError(e);
+            emitter.completeWithError(new IllegalStateException("Voice message processing failed"));
         }
     }
 

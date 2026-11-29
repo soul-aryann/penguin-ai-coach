@@ -40,7 +40,7 @@ public class AuthController {
         if (userRepository.existsByEmail(request.getEmail())) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
-                    .body(new ErrorResponse("Email is already registered"));
+                    .body(new ErrorResponse("Unable to create account"));
         }
 
         User user = User.builder()
