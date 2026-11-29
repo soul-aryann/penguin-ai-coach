@@ -22,9 +22,9 @@ export default function Home() {
   }, [router]);
 
   return (
-    <div className="flex h-screen w-screen items-center justify-center bg-[#060814]">
+    <div className="flex h-screen w-screen items-center justify-center bg-[#11140f]">
       <div className="relative flex items-center justify-center">
-        <div className="h-12 w-12 rounded-full border-4 border-indigo-500/30 border-t-indigo-500 animate-spin"></div>
+        <div className="h-12 w-12 rounded-full border-4 border-[#a9b879]/30 border-t-[#a9b879] animate-spin"></div>
       </div>
     </div>
   );

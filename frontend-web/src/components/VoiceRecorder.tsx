@@ -133,16 +133,16 @@ export default function VoiceRecorder({ onAudioReady, disabled = false }: VoiceR
         ctx.lineWidth = (w === 0 ? 4 : 2) * dpr;
         
         // Custom Color Palette:
-        // Deep Background: #0b0909
-        // Muted Mid-tones: #2e4540
-        // Vibrant Wave Accent: #408175
-        // Soft Highlight/Text: #b5b9f0
+        // Deep Background: #11140f
+        // Muted Mid-tones: #252a20
+        // Vibrant Wave Accent: #a9b879
+        // Soft Highlight/Text: #dedbce
         if (w === 0) {
-          ctx.strokeStyle = `rgba(64, 129, 117, ${isRecording ? 0.9 : 0.4})`; // #408175
+          ctx.strokeStyle = `rgba(169, 184, 121, ${isRecording ? 0.9 : 0.4})`; // #a9b879
         } else if (w === 1) {
-          ctx.strokeStyle = `rgba(181, 185, 240, ${isRecording ? 0.7 : 0.25})`; // #b5b9f0
+          ctx.strokeStyle = `rgba(222, 219, 206, ${isRecording ? 0.7 : 0.25})`; // #dedbce
         } else {
-          ctx.strokeStyle = `rgba(46, 69, 64, ${isRecording ? 0.5 : 0.15})`; // #2e4540
+          ctx.strokeStyle = `rgba(87, 96, 74, ${isRecording ? 0.5 : 0.15})`; // #252a20
         }
 
         for (let x = 0; x < width; x++) {
@@ -311,43 +311,35 @@ export default function VoiceRecorder({ onAudioReady, disabled = false }: VoiceR
 
   return (
     <>
-      {/* Import Cormorant Garamond font */}
-      <style dangerouslySetInnerHTML={{ __html: `
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap');
-        .font-serif-garamond {
-          font-family: 'Cormorant Garamond', serif;
-        }
-      `}} />
-
       {/* Minimized Trigger Button */}
       {!isOpen ? (
         <div className="flex justify-center w-full py-2">
           <button
             onClick={() => setIsOpen(true)}
             disabled={disabled}
-            className="flex items-center gap-3 px-8 py-3.5 rounded-xl border border-[#2e4540] bg-[#0b0909] hover:bg-[#2e4540]/20 text-[#b5b9f0] transition-all duration-300 shadow-lg shadow-[#0b0909]/50 active:scale-98 font-serif-garamond text-lg tracking-wide group"
+            className="flex items-center gap-3 px-8 py-3.5 rounded-xl border border-[#252a20] bg-[#11140f] hover:bg-[#252a20]/20 text-[#dedbce] transition-all duration-300 shadow-lg shadow-[#11140f]/50 active:scale-98 font-serif text-lg tracking-wide group"
           >
-            <Mic className="h-5 w-5 text-[#408175] group-hover:scale-110 transition-transform" />
+            <Mic className="h-5 w-5 text-[#a9b879] group-hover:scale-110 transition-transform" />
             <span>Open Penguin Voice Coach</span>
           </button>
         </div>
       ) : (
         /* Immersive Full-Screen Overlay */
-        <div className="fixed inset-0 z-50 bg-[#0b0909] text-[#b5b9f0] font-serif-garamond flex flex-col justify-between p-8 md:p-12 overflow-hidden select-none">
+        <div className="fixed inset-0 z-50 bg-[#11140f] text-[#dedbce] font-serif flex flex-col justify-between p-8 md:p-12 overflow-hidden select-none">
           {/* Ambient background glows */}
-          <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-[#408175]/5 blur-[120px] pointer-events-none"></div>
-          <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-[500px] h-[500px] rounded-full bg-[#b5b9f0]/3 blur-[120px] pointer-events-none"></div>
+          <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-[#a9b879]/5 blur-[120px] pointer-events-none"></div>
+          <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-[500px] h-[500px] rounded-full bg-[#dedbce]/3 blur-[120px] pointer-events-none"></div>
 
           {/* Header */}
           <header className="relative z-10 flex items-center justify-between w-full max-w-5xl mx-auto">
             <div className="flex items-center gap-3">
-              <div className="h-12 w-12 rounded-xl bg-[#2e4540]/30 border border-[#408175]/20 flex items-center justify-center text-[#408175] shadow-inner">
+              <div className="h-12 w-12 rounded-xl bg-[#252a20]/30 border border-[#a9b879]/20 flex items-center justify-center text-[#a9b879] shadow-inner">
                 <svg className="h-8 w-8" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <circle cx="50" cy="35" r="15" fill="currentColor" />
                   <path d="M50 50 L30 80 L70 80 Z" fill="currentColor" opacity="0.8" />
-                  <path d="M50 35 L45 40 L55 40 Z" fill="#b5b9f0" />
-                  <circle cx="47" cy="33" r="1.5" fill="#0b0909" />
-                  <circle cx="53" cy="33" r="1.5" fill="#0b0909" />
+                  <path d="M50 35 L45 40 L55 40 Z" fill="#dedbce" />
+                  <circle cx="47" cy="33" r="1.5" fill="#11140f" />
+                  <circle cx="53" cy="33" r="1.5" fill="#11140f" />
                 </svg>
               </div>
               <span className="text-2xl font-bold tracking-wider uppercase text-white">Penguin</span>
@@ -357,7 +349,7 @@ export default function VoiceRecorder({ onAudioReady, disabled = false }: VoiceR
                 if (isRecording) stopRecording();
                 setIsOpen(false);
               }}
-              className="p-3 rounded-full bg-[#2e4540]/20 hover:bg-[#2e4540]/50 border border-[#408175]/10 hover:border-[#408175]/30 text-[#b5b9f0] transition-all"
+              className="p-3 rounded-full bg-[#252a20]/20 hover:bg-[#252a20]/50 border border-[#a9b879]/10 hover:border-[#a9b879]/30 text-[#dedbce] transition-all"
               title="Close Voice Coach"
             >
               <X className="h-5 w-5" />
@@ -387,8 +379,8 @@ export default function VoiceRecorder({ onAudioReady, disabled = false }: VoiceR
             <div className="relative flex items-center justify-center mb-8">
               {isRecording && (
                 <>
-                  <div className="absolute h-28 w-28 rounded-full bg-[#408175]/10 animate-ping duration-1000"></div>
-                  <div className="absolute h-36 w-36 rounded-full bg-[#b5b9f0]/5 animate-pulse duration-1000"></div>
+                  <div className="absolute h-28 w-28 rounded-full bg-[#a9b879]/10 animate-ping duration-1000"></div>
+                  <div className="absolute h-36 w-36 rounded-full bg-[#dedbce]/5 animate-pulse duration-1000"></div>
                 </>
               )}
 
@@ -397,8 +389,8 @@ export default function VoiceRecorder({ onAudioReady, disabled = false }: VoiceR
                 disabled={disabled}
                 className={`relative z-10 flex h-20 w-20 items-center justify-center rounded-full transition-all duration-500 transform active:scale-95 disabled:opacity-50 disabled:pointer-events-none shadow-2xl ${
                   isRecording
-                    ? "bg-[#408175] text-[#0b0909] hover:bg-[#408175]/90 shadow-[#408175]/20"
-                    : "bg-[#2e4540] text-[#b5b9f0] hover:bg-[#2e4540]/80 border border-[#408175]/30 hover:border-[#408175]/50 shadow-[#0b0909]/50"
+                    ? "bg-[#a9b879] text-[#11140f] hover:bg-[#a9b879]/90 shadow-[#a9b879]/20"
+                    : "bg-[#252a20] text-[#dedbce] hover:bg-[#252a20]/80 border border-[#a9b879]/30 hover:border-[#a9b879]/50 shadow-[#11140f]/50"
                 }`}
                 aria-label={isRecording ? "Stop recording" : "Start recording"}
               >
@@ -412,11 +404,11 @@ export default function VoiceRecorder({ onAudioReady, disabled = false }: VoiceR
 
             {/* Status & Timer */}
             <div className="text-center">
-              <h2 className={`text-3xl font-medium tracking-widest uppercase transition-all duration-300 ${isRecording ? "text-[#408175] scale-105 font-bold animate-pulse" : "text-[#b5b9f0]"}`}>
+              <h2 className={`text-3xl font-medium tracking-widest uppercase transition-all duration-300 ${isRecording ? "text-[#a9b879] scale-105 font-bold animate-pulse" : "text-[#dedbce]"}`}>
                 {isRecording ? "Listening..." : "Tap to Speak"}
               </h2>
               {isRecording && (
-                <p className="text-lg text-[#b5b9f0]/60 mt-3 font-mono tracking-wider">
+                <p className="text-lg text-[#dedbce]/60 mt-3 font-mono tracking-wider">
                   {formatTime(recordingTime)} / 02:00
                 </p>
               )}
@@ -425,7 +417,7 @@ export default function VoiceRecorder({ onAudioReady, disabled = false }: VoiceR
 
           {/* Footer Instruction */}
           <footer className="relative z-10 text-center w-full max-w-lg mx-auto opacity-70 hover:opacity-100 transition-opacity">
-            <p className="text-sm italic text-[#b5b9f0]/80 tracking-wide font-light">
+            <p className="text-sm italic text-[#dedbce]/80 tracking-wide font-light">
               "Speak clearly. Penguin will analyze your grammar, vocabulary, and pronunciation in real-time."
             </p>
           </footer>

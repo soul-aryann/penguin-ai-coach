@@ -10,6 +10,7 @@ import {
 import auth from "@/utils/auth";
 import api, { Conversation, Message } from "@/utils/api";
 import VoiceRecorder from "@/components/VoiceRecorder";
+import BlurText from "@/components/reactbits/BlurText";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -206,21 +207,21 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="flex h-screen w-screen bg-[#060814] overflow-hidden text-slate-100 font-sans">
+    <div className="flex h-screen w-screen overflow-hidden bg-[#11140f] font-sans text-[#f1efe6]">
       {showCreateDialog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
           <section
             role="dialog"
             aria-modal="true"
             aria-labelledby="create-conversation-title"
-            className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl"
+            className="glass-card w-full max-w-md rounded-2xl p-6"
           >
             <h2 id="create-conversation-title" className="text-lg font-semibold text-white">
               New Conversation
             </h2>
             <form onSubmit={handleSubmitCreateConversation} className="mt-5 space-y-4">
               <div>
-                <label htmlFor="new-conversation-title" className="mb-1.5 block text-sm text-slate-300">
+                <label htmlFor="new-conversation-title" className="mb-1.5 block text-sm text-[#dedbce]">
                   Conversation title
                 </label>
                 <input
@@ -230,7 +231,7 @@ export default function DashboardPage() {
                   required
                   value={newConversationTitle}
                   onChange={(event) => setNewConversationTitle(event.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white outline-none focus:border-indigo-500"
+                  className="glass-input w-full rounded-lg px-3 py-2.5 text-sm outline-none"
                 />
               </div>
               {createConversationError && (
@@ -241,14 +242,14 @@ export default function DashboardPage() {
                   type="button"
                   onClick={() => setShowCreateDialog(false)}
                   disabled={loading}
-                  className="rounded-lg px-4 py-2 text-sm text-slate-300 hover:bg-slate-800 disabled:opacity-50"
+                  className="rounded-lg px-4 py-2 text-sm text-[#dedbce] hover:bg-white/5 disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={loading || !newConversationTitle.trim()}
-                  className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-600 disabled:opacity-50"
+                  className="rounded-lg bg-[#87985b] px-4 py-2 text-sm font-medium text-white hover:bg-[#98a86b] disabled:opacity-50"
                 >
                   {loading ? "Creating..." : "Create conversation"}
                 </button>
@@ -257,16 +258,12 @@ export default function DashboardPage() {
           </section>
         </div>
       )}
-      {/* Background glow effects */}
-      <div className="absolute top-0 right-1/4 h-[400px] w-[400px] rounded-full bg-indigo-500/5 blur-[120px] pointer-events-none"></div>
-      <div className="absolute bottom-0 left-1/4 h-[400px] w-[400px] rounded-full bg-rose-500/3 blur-[120px] pointer-events-none"></div>
-
       {/* 1. Sidebar */}
-      <aside className="w-80 glass border-r border-slate-800 flex flex-col shrink-0 z-10">
+      <aside className="glass z-10 flex w-80 shrink-0 flex-col border-r border-white/10">
         {/* Brand Header */}
-        <div className="p-6 border-b border-slate-800 flex items-center justify-between">
+        <div className="flex items-center justify-between border-b border-white/10 p-6">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-lg bg-indigo-500 flex items-center justify-center glow-indigo">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#87985b] shadow-[0_8px_24px_rgba(135,152,91,0.2)]">
               <GraduationCap className="h-5 w-5 text-white" />
             </div>
             <span className="font-bold tracking-tight text-white">English Coach</span>
@@ -274,7 +271,7 @@ export default function DashboardPage() {
           <button 
             onClick={handleCreateConversation} 
             disabled={loading}
-            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-400 transition-colors"
+            className="rounded-lg border border-white/10 bg-white/[0.04] p-2 text-[#b5c28a] transition-colors hover:bg-white/[0.08]"
             title="New Conversation"
           >
             <Plus className="h-4 w-4" />
@@ -283,18 +280,18 @@ export default function DashboardPage() {
 
         {/* Conversations List */}
         <div className="flex-1 overflow-y-auto px-4 py-6 space-y-2">
-          <p className="text-[10px] font-bold tracking-wider text-slate-500 mb-3 px-2 uppercase">Conversations</p>
+          <p className="eyebrow mb-3 px-2">Conversations</p>
           
           {conversations.length === 0 ? (
-            <p className="text-xs text-slate-500 px-2 italic py-4">No conversations yet.</p>
+            <p className="px-2 py-4 text-xs text-[#878b7e]">Your practice sessions will appear here.</p>
           ) : (
             conversations.map((c) => (
               <div
                 key={c.id}
                 className={`group w-full flex items-center justify-between rounded-lg text-sm transition-colors ${
                   selectedId === c.id 
-                    ? "bg-indigo-500/10 text-indigo-300 border border-indigo-500/20" 
-                    : "text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 border border-transparent"
+                    ? "bg-[#a9b879]/10 text-[#cdd5ad] border border-[#a9b879]/25"
+                    : "border border-transparent text-[#a4a79a] hover:bg-white/[0.04] hover:text-[#f1efe6]"
                 }`}
               >
                 <button
@@ -309,7 +306,7 @@ export default function DashboardPage() {
                     e.stopPropagation();
                     handleDeleteConversation(c.id);
                   }}
-                  className="p-2 mr-1 rounded hover:bg-slate-800 hover:text-rose-400 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all text-slate-500"
+                  className="mr-1 rounded p-2 text-[#85897c] opacity-0 transition-all hover:bg-white/5 hover:text-rose-400 group-hover:opacity-100 focus:opacity-100"
                   title="Delete Conversation"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -320,14 +317,14 @@ export default function DashboardPage() {
         </div>
 
         {/* User Footer */}
-        <div className="p-4 border-t border-slate-800 bg-slate-900/40 flex items-center justify-between">
+        <div className="flex items-center justify-between border-t border-white/10 bg-black/10 p-4">
           <div className="flex flex-col min-w-0">
-            <span className="text-xs text-slate-500">Logged in as</span>
-            <span className="text-sm font-semibold truncate text-slate-300">{mounted ? userEmail : "..."}</span>
+            <span className="text-xs text-[#878b7e]">Signed in</span>
+            <span className="truncate text-sm font-medium text-[#dedbce]">{mounted ? userEmail : "..."}</span>
           </div>
           <button 
             onClick={handleLogout}
-            className="p-2 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-rose-400 transition-colors"
+            className="rounded-lg p-2 text-[#a4a79a] transition-colors hover:bg-white/5 hover:text-rose-400"
             title="Log Out"
           >
             <LogOut className="h-4 w-4" />
@@ -336,14 +333,14 @@ export default function DashboardPage() {
       </aside>
 
       {/* 2. Main Chat Area */}
-      <main className="flex-1 flex flex-col min-w-0 bg-slate-950/20 z-10 relative">
+      <main className="relative z-10 flex min-w-0 flex-1 flex-col bg-black/[0.06]">
         {selectedId ? (
           <>
             {/* Active Header */}
-            <header className="px-8 py-5 border-b border-slate-800/80 bg-slate-950/10 backdrop-blur-sm flex items-center justify-between">
+            <header className="flex items-center justify-between border-b border-white/10 px-8 py-5">
               <div className="flex flex-col">
-                <h2 className="text-md font-semibold text-white tracking-wide">{activeTitle}</h2>
-                <span className="text-xs text-slate-500">Conversation Gateway Active</span>
+                <h2 className="text-base font-medium tracking-wide text-[#f1efe6]">{activeTitle}</h2>
+                <span className="mt-1 text-xs text-[#a4a79a]">Voice practice</span>
               </div>
             </header>
 
@@ -352,8 +349,8 @@ export default function DashboardPage() {
               {loadingHistory ? (
                 <div className="flex h-full items-center justify-center">
                   <div className="flex flex-col items-center gap-2">
-                    <RefreshCw className="h-6 w-6 text-indigo-500 animate-spin" />
-                    <span className="text-xs text-slate-500">Retrieving conversation...</span>
+                    <RefreshCw className="h-6 w-6 animate-spin text-[#a9b879]" />
+                    <span className="text-xs text-[#878b7e]">Retrieving conversation...</span>
                   </div>
                 </div>
               ) : (
@@ -366,20 +363,20 @@ export default function DashboardPage() {
                       {/* Message bubble */}
                       <div className={`max-w-2xl px-5 py-3.5 rounded-2xl text-sm leading-relaxed ${
                         m.role === "USER"
-                          ? "bg-gradient-to-br from-indigo-500 to-indigo-600 text-white rounded-br-none shadow-md shadow-indigo-500/10"
-                          : "bg-slate-800/60 text-slate-200 rounded-bl-none border border-slate-700/50"
+                          ? "rounded-br-md bg-[#dcd5c2] text-[#27291f] shadow-md shadow-black/10"
+                          : "rounded-bl-md border border-white/10 bg-[#1b2019] text-[#e2e0d7]"
                       }`}>
                         {m.transcript}
                       </div>
 
                       {/* AI Feedback inline under user messages */}
                       {m.role === "USER" && m.feedback && (
-                        <div className="w-full max-w-2xl mt-4 rounded-xl border border-slate-800/80 bg-slate-900/40 backdrop-blur-sm p-5 space-y-4">
+                        <div className="mt-4 w-full max-w-2xl space-y-4 rounded-xl border border-white/10 bg-[#191d17] p-5">
                           {/* Score and Header */}
-                          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                          <div className="flex items-center justify-between border-b border-white/10 pb-3">
                             <div className="flex items-center gap-2">
-                              <MessageCircleCode className="h-4 w-4 text-indigo-400" />
-                              <span className="text-xs font-semibold text-slate-300 tracking-wide uppercase">AI COACH ANALYSIS</span>
+                              <MessageCircleCode className="h-4 w-4 text-[#b5c28a]" />
+                              <span className="text-xs font-semibold tracking-[0.14em] text-[#dedbce]">COACH NOTES</span>
                             </div>
                             <div className={`px-2.5 py-1 rounded-full text-xs font-bold border flex items-center gap-1.5 ${getScoreColor(m.feedback.pronunciationScore)}`}>
                               <Award className="h-3.5 w-3.5" />
@@ -390,15 +387,15 @@ export default function DashboardPage() {
                           {/* Grammar corrections */}
                           {m.feedback.grammarCorrections && m.feedback.grammarCorrections.length > 0 && (
                             <div className="space-y-3">
-                              <p className="text-xs font-semibold text-indigo-400 tracking-wider uppercase">Grammar Corrections</p>
+                                  <p className="eyebrow">Grammar</p>
                               {m.feedback.grammarCorrections.map((corr: any, i: number) => (
-                                <div key={i} className="text-xs bg-slate-950/30 border border-slate-800/50 rounded-lg p-3 space-y-2">
+                                <div key={i} className="space-y-2 rounded-lg border border-white/[0.06] bg-black/10 p-3 text-xs">
                                   <div className="flex flex-wrap gap-2 items-center">
                                     <span className="text-rose-400 line-through">"{corr.original}"</span>
-                                    <span className="text-slate-500 text-[10px]">➜</span>
+                                    <span className="text-[#878b7e] text-[10px]">➜</span>
                                     <span className="text-emerald-400 font-semibold">"{corr.correction}"</span>
                                   </div>
-                                  <p className="text-slate-400 leading-relaxed">{corr.explanation}</p>
+                                  <p className="text-[#a4a79a] leading-relaxed">{corr.explanation}</p>
                                 </div>
                               ))}
                             </div>
@@ -407,8 +404,8 @@ export default function DashboardPage() {
                           {/* Pronunciation feedback */}
                           {m.feedback.pronunciationFeedback && (
                             <div className="space-y-1">
-                              <p className="text-xs font-semibold text-indigo-400 tracking-wider uppercase">Pronunciation</p>
-                              <p className="text-xs text-slate-300 leading-relaxed bg-slate-950/20 border border-slate-850 p-2.5 rounded-lg">
+                              <p className="eyebrow">Pronunciation</p>
+                              <p className="rounded-lg border border-white/[0.06] bg-black/10 p-2.5 text-xs leading-relaxed text-[#dedbce]">
                                 {m.feedback.pronunciationFeedback}
                               </p>
                             </div>
@@ -418,10 +415,10 @@ export default function DashboardPage() {
                           {m.feedback.vocabularyTips && (
                             <div className="space-y-1.5">
                               <div className="flex items-center gap-1.5">
-                                <BookOpen className="h-3.5 w-3.5 text-indigo-400" />
-                                <p className="text-xs font-semibold text-indigo-400 tracking-wider uppercase">Vocabulary Enhancements</p>
+                                <BookOpen className="h-3.5 w-3.5 text-[#b5c28a]" />
+                                <p className="eyebrow">Vocabulary</p>
                               </div>
-                              <p className="text-xs text-slate-300 leading-relaxed bg-slate-950/20 border border-slate-850 p-2.5 rounded-lg">
+                              <p className="rounded-lg border border-white/[0.06] bg-black/10 p-2.5 text-xs leading-relaxed text-[#dedbce]">
                                 {m.feedback.vocabularyTips}
                               </p>
                             </div>
@@ -435,21 +432,21 @@ export default function DashboardPage() {
                   {isProcessing && (
                     <div className="space-y-4">
                       <div className="flex flex-col items-end">
-                        <div className="max-w-2xl px-5 py-3.5 rounded-2xl text-sm leading-relaxed bg-gradient-to-br from-indigo-500/60 to-indigo-600/60 text-white/80 rounded-br-none animate-pulse">
+                        <div className="max-w-2xl rounded-2xl rounded-br-md bg-[#dcd5c2]/80 px-5 py-3.5 text-sm leading-relaxed text-[#27291f] animate-pulse">
                           Processing your voice message...
                         </div>
                       </div>
 
                       <div className="flex flex-col items-start">
-                        <div className="w-full max-w-2xl mt-2 rounded-xl border border-slate-800/80 bg-slate-900/30 p-5 space-y-4 animate-pulse">
-                          <div className="flex items-center gap-3 border-b border-slate-800 pb-3">
-                            <div className="h-4 w-4 rounded-full border-2 border-t-transparent border-indigo-400 animate-spin"></div>
-                            <span className="text-xs font-semibold text-slate-400 tracking-wide uppercase">AI COACH IS ANALYZING...</span>
+                        <div className="mt-2 w-full max-w-2xl space-y-4 rounded-xl border border-white/10 bg-[#191d17] p-5 animate-pulse">
+                          <div className="flex items-center gap-3 border-b border-white/10 pb-3">
+                            <div className="h-4 w-4 animate-spin rounded-full border-2 border-t-transparent border-[#a9b879]"></div>
+                            <span className="text-xs font-semibold tracking-[0.14em] text-[#a4a79a]">COACHING IN PROGRESS</span>
                           </div>
                           <div className="space-y-2">
-                            <div className="h-3 bg-slate-800/60 rounded w-5/6"></div>
-                            <div className="h-3 bg-slate-800/60 rounded w-4/6"></div>
-                            <div className="h-3 bg-slate-800/60 rounded w-3/6"></div>
+                            <div className="h-3 w-5/6 rounded bg-white/[0.07]"></div>
+                            <div className="h-3 w-4/6 rounded bg-white/[0.07]"></div>
+                            <div className="h-3 w-3/6 rounded bg-white/[0.07]"></div>
                           </div>
                         </div>
                       </div>
@@ -462,7 +459,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Chat Footer / Recorder */}
-            <footer className="px-8 py-4 border-t border-slate-800/80 bg-slate-950/20">
+            <footer className="border-t border-white/10 bg-black/[0.08] px-8 py-4">
               {audioError && (
                 <p role="alert" className="mx-auto mb-3 max-w-2xl text-center text-sm text-rose-400">
                   Audio could not be processed: {audioError}
@@ -475,17 +472,37 @@ export default function DashboardPage() {
             </footer>
           </>
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-            <div className="h-16 w-16 rounded-2xl bg-slate-900 border border-slate-850 flex items-center justify-center mb-6 shadow-xl text-indigo-400 glow-indigo">
-              <MessageSquare className="h-8 w-8" />
+          <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
+            <p className="eyebrow">Your speaking studio</p>
+            <div role="heading" aria-level={1} className="mt-5 max-w-3xl">
+              <BlurText
+                text="Speak with clarity."
+                className="serif-display"
+                animateBy="words"
+                direction="bottom"
+                delay={100}
+                distance={16}
+                blur={6}
+                stepDuration={0.55}
+                trigger="load"
+              />
             </div>
-            <h3 className="text-xl font-bold text-white mb-2">Practice speaking English</h3>
-            <p className="text-sm text-slate-400 max-w-sm leading-relaxed">
-              Start a new conversation or select an existing one to begin speaking with your personal AI Coach.
+            <p className="mt-5 max-w-md text-sm leading-7 text-[#a4a79a]">
+              Build confidence one conversation at a time. Speak naturally, then get thoughtful notes on grammar, vocabulary, and pronunciation.
             </p>
+            <div className="mt-9 grid w-full max-w-lg grid-cols-2 gap-3 text-left">
+              <div className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
+                <p className="eyebrow">01 · Practice</p>
+                <p className="mt-2 text-sm text-[#dedbce]">Find your rhythm speaking aloud.</p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
+                <p className="eyebrow">02 · Improve</p>
+                <p className="mt-2 text-sm text-[#dedbce]">Turn each session into progress.</p>
+              </div>
+            </div>
             <button
               onClick={handleCreateConversation}
-              className="mt-6 flex items-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 font-medium text-sm text-white transition-all shadow-lg shadow-indigo-500/25 active:scale-98"
+              className="mt-8 flex items-center gap-2 rounded-lg bg-[#b1bf82] px-5 py-3 text-sm font-semibold text-[#20231a] shadow-lg shadow-black/15 transition-colors hover:bg-[#c2ce97] active:scale-[0.98]"
             >
               <Plus className="h-4 w-4" />
               <span>New Conversation</span>

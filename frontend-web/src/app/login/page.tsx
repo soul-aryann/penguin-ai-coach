@@ -40,18 +40,15 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#060814] px-4">
-      {/* Decorative gradient glowing spheres */}
-      <div className="absolute top-1/4 left-1/4 h-72 w-72 rounded-full bg-indigo-500/10 blur-[100px] pointer-events-none"></div>
-      <div className="absolute bottom-1/4 right-1/4 h-72 w-72 rounded-full bg-rose-500/5 blur-[100px] pointer-events-none"></div>
-
-      <div className="w-full max-w-md glass-card rounded-2xl p-8 text-slate-100 z-10">
+    <div className="flex min-h-screen items-center justify-center bg-[#11140f] px-4">
+      <div className="glass-card z-10 w-full max-w-md rounded-2xl p-8 text-[#f1efe6]">
         <div className="flex flex-col items-center mb-8">
-          <div className="flex items-center justify-center h-14 w-14 rounded-xl bg-gradient-to-tr from-indigo-500 to-indigo-600 shadow-lg shadow-indigo-500/30 mb-4 animate-pulse">
-            <Sparkles className="h-7 w-7 text-white" />
+          <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#b1bf82] shadow-lg shadow-black/20">
+            <Sparkles className="h-7 w-7 text-[#25291f]" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white mb-1">Welcome back</h1>
-          <p className="text-sm text-slate-400">Perfect your speaking with real-time AI coaching</p>
+          <p className="eyebrow mb-2">English Coach</p>
+          <h1 className="mb-2 font-serif text-3xl font-normal tracking-tight text-[#f1efe6]">Welcome back</h1>
+          <p className="text-center text-sm leading-6 text-[#a4a79a]">A quieter space to build confidence in every conversation.</p>
         </div>
 
         {error && (
@@ -62,11 +59,11 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5" htmlFor="email">
+            <label className="block text-sm font-medium text-[#dedbce] mb-1.5" htmlFor="email">
               Email Address
             </label>
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-[#878b7e]">
                 <Mail className="h-5 w-5" />
               </span>
               <input
@@ -82,11 +79,11 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5" htmlFor="password">
+            <label className="block text-sm font-medium text-[#dedbce] mb-1.5" htmlFor="password">
               Password
             </label>
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-[#878b7e]">
                 <Lock className="h-5 w-5" />
               </span>
               <input
@@ -104,10 +101,10 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white font-medium text-sm transition-all duration-300 transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none shadow-lg shadow-indigo-500/20"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#b1bf82] px-4 py-3 text-sm font-semibold text-[#20231a] shadow-lg shadow-black/15 transition-colors hover:bg-[#c2ce97] disabled:pointer-events-none disabled:opacity-50"
           >
             {loading ? (
-              <div className="h-5 w-5 rounded-full border-2 border-white/30 border-t-white animate-spin"></div>
+              <div className="h-5 w-5 animate-spin rounded-full border-2 border-black/20 border-t-[#20231a]"></div>
             ) : (
               <>
                 <LogIn className="h-5 w-5" />
@@ -117,9 +114,9 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="mt-8 text-center text-sm text-slate-400">
+        <p className="mt-8 text-center text-sm text-[#a4a79a]">
           Don't have an account?{" "}
-          <Link href="/signup" className="text-indigo-400 hover:text-indigo-300 font-medium transition-colors">
+          <Link href="/signup" className="text-[#b5c28a] hover:text-[#cdd5ad] font-medium transition-colors">
             Sign Up
           </Link>
         </p>
