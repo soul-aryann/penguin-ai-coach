@@ -176,9 +176,10 @@ export default function VoiceRecorder({ onAudioReady, disabled = false }: VoiceR
   const startRecording = async () => {
     audioChunksRef.current = [];
     setPermissionError(null);
+    let stream: MediaStream | null = null;
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       
       // Initialize AudioContext & Analyser for real-time wave visualization
       const AudioContextClass = typeof window !== "undefined"
@@ -204,15 +205,12 @@ export default function VoiceRecorder({ onAudioReady, disabled = false }: VoiceR
       source.connect(analyser);
 
       // Determine supported mime types for recording
-      let options = { mimeType: "audio/webm" };
-      if (!MediaRecorder.isTypeSupported(options.mimeType)) {
-        options = { mimeType: "audio/ogg" }; // Fallback
-      }
-      if (!MediaRecorder.isTypeSupported(options.mimeType)) {
-        options = { mimeType: "" }; // Let browser decide
-      }
-
-      const mediaRecorder = new MediaRecorder(stream, options);
+      const preferredMimeType = ["audio/webm", "audio/ogg", "audio/mp4"]
+        .find((mimeType) => MediaRecorder.isTypeSupported(mimeType));
+      const mediaRecorder = new MediaRecorder(
+        stream,
+        preferredMimeType ? { mimeType: preferredMimeType } : undefined,
+      );
       mediaRecorderRef.current = mediaRecorder;
 
       mediaRecorder.ondataavailable = (event) => {
@@ -230,16 +228,31 @@ export default function VoiceRecorder({ onAudioReady, disabled = false }: VoiceR
         console.log("Final Audio Blob Size:", audioBlob.size, "bytes");
         
         // Stop all track streams to release microphone
-        stream.getTracks().forEach((track) => track.stop());
+        stream?.getTracks().forEach((track) => track.stop());
         cleanupAudioNodes();
+        mediaRecorderRef.current = null;
 
         const baseMimeType = getBaseAudioMimeType(audioBlob.type);
-        if (audioBlob.size > 0 && isSupportedAudioMimeType(audioBlob.type)) {
+        if (audioBlob.size === 0) {
+          setPermissionError("No audio was captured. Please try recording again.");
+        } else if (audioBlob.size > 0 && isSupportedAudioMimeType(audioBlob.type)) {
           onAudioReady(audioBlob);
           setIsOpen(false); // Close the immersive view after successful recording
         } else {
           setPermissionError(`Unsupported audio format: ${baseMimeType || "unknown"}`);
         }
+      };
+
+      mediaRecorder.onerror = () => {
+        stream?.getTracks().forEach((track) => track.stop());
+        cleanupAudioNodes();
+        mediaRecorderRef.current = null;
+        if (timerRef.current) {
+          clearInterval(timerRef.current);
+          timerRef.current = null;
+        }
+        setIsRecording(false);
+        setPermissionError("Recording failed. Please try again.");
       };
 
       // Start recording and capture chunks every 1s
@@ -258,11 +271,16 @@ export default function VoiceRecorder({ onAudioReady, disabled = false }: VoiceR
         });
       }, 1000);
 
-    } catch (err: any) {
+    } catch (err) {
       console.error("Microphone access error:", err);
-      setPermissionError(
-        "Microphone access denied. Please check your browser permissions to continue."
-      );
+      stream?.getTracks().forEach((track) => track.stop());
+      cleanupAudioNodes();
+      const errorName = err instanceof DOMException ? err.name : "";
+      if (errorName === "NotAllowedError" || errorName === "SecurityError") {
+        setPermissionError("Microphone access denied. Please allow microphone access in your browser settings.");
+      } else {
+        setPermissionError(err instanceof Error ? err.message : "Could not start audio recording.");
+      }
     }
   };
 

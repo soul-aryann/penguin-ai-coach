@@ -20,7 +20,11 @@ vi.mock("@/utils/api", () => ({ default: mocks.api }));
 vi.mock("@/utils/auth", () => ({ default: mocks.auth }));
 vi.mock("next/navigation", () => ({ useRouter: () => mocks.router }));
 vi.mock("@/components/VoiceRecorder", () => ({
-  default: () => null,
+  default: ({ onAudioReady }: { onAudioReady: (blob: Blob) => void }) => (
+    <button onClick={() => onAudioReady(new Blob(["test audio"], { type: "audio/mp4" }))}>
+      Simulate completed recording
+    </button>
+  ),
 }));
 
 function deferred<T>() {
@@ -89,5 +93,24 @@ describe("conversation selection", () => {
     });
     await waitFor(() => expect(screen.queryByText("Stale message from A")).toBeNull());
     expect(screen.getByText("Message from B")).toBeTruthy();
+  });
+
+  it("sends a completed recording to the API for the currently selected conversation", async () => {
+    mocks.api.getConversationHistory.mockResolvedValue({ messages: [] });
+    mocks.api.sendVoiceMessage.mockRejectedValue(new Error("Backend unavailable"));
+
+    render(<DashboardPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Conversation A" }));
+    await waitFor(() => expect(mocks.api.getConversationHistory).toHaveBeenCalledWith("conversation-a", expect.any(AbortSignal)));
+    fireEvent.click(screen.getByRole("button", { name: "Simulate completed recording" }));
+
+    await waitFor(() => expect(mocks.api.sendVoiceMessage).toHaveBeenCalledWith(
+      "conversation-a",
+      expect.any(Blob),
+      expect.any(AbortSignal),
+    ));
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "Audio could not be processed: Backend unavailable",
+    );
   });
 });

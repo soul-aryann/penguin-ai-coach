@@ -28,6 +28,7 @@ export default function DashboardPage() {
   const [streamedUserTranscript, setStreamedUserTranscript] = useState("");
   const [streamedAssistantResponse, setStreamedAssistantResponse] = useState("");
   const [streamedFeedback, setStreamedFeedback] = useState<any>(null);
+  const [audioError, setAudioError] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const selectedIdRef = useRef<string | null>(null);
@@ -163,6 +164,7 @@ export default function DashboardPage() {
     audioRequestRef.current = controller;
 
     setIsProcessing(true);
+    setAudioError(null);
     setStreamedUserTranscript("Processing audio...");
     setStreamedAssistantResponse("");
     setStreamedFeedback(null);
@@ -177,7 +179,7 @@ export default function DashboardPage() {
       }
     } catch (err: any) {
       if (!controller.signal.aborted && selectedIdRef.current === conversationId) {
-        alert("Error uploading audio: " + err.message);
+        setAudioError(err instanceof Error ? err.message : "Audio upload failed. Please try again.");
       }
     } finally {
       if (audioRequestRef.current === controller) {
@@ -461,6 +463,11 @@ export default function DashboardPage() {
 
             {/* Chat Footer / Recorder */}
             <footer className="px-8 py-4 border-t border-slate-800/80 bg-slate-950/20">
+              {audioError && (
+                <p role="alert" className="mx-auto mb-3 max-w-2xl text-center text-sm text-rose-400">
+                  Audio could not be processed: {audioError}
+                </p>
+              )}
               <VoiceRecorder 
                 onAudioReady={handleAudioReady} 
                 disabled={isProcessing} 
